@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">YOUR JOB SEARCH, AT A GLANCE</div>
+    <h1>Good to see you, {{ request.user.first_name|default:request.user.username }} <span class="wave">✦</span></h1>
+    <p>Here’s what’s happening with your applications.</p>
+  </div>
+  <a class="btn btn-primary action-button" href="{% url 'application_create' %}"><i class="bi bi-plus-lg"></i> Add application</a>
+</section>
+
+<section class="stats-grid" aria-label="Application statistics">
+  <article class="stat-card stat-blue">
+    <div class="stat-top"><span>Total applications</span><span class="stat-icon"><i class="bi bi-send"></i></span></div>
+    <div class="stat-number">{{ total_applications }}</div>
+    <div class="stat-caption">Opportunities you're pursuing</div>
+  </article>
+  <article class="stat-card stat-purple">
+    <div class="stat-top"><span>Interviews</span><span class="stat-icon"><i class="bi bi-calendar2-check"></i></span></div>
+    <div class="stat-number">{{ interview_count }}</div>
+    <div class="stat-caption">Conversations in progress</div>
+  </article>
+  <article class="stat-card stat-green">
+    <div class="stat-top"><span>Selections</span><span class="stat-icon"><i class="bi bi-trophy"></i></span></div>
+    <div class="stat-number">{{ selection_count }}</div>
+    <div class="stat-caption">Offers and wins</div>
+  </article>
+  <article class="stat-card stat-orange">
+    <div class="stat-top"><span>Response rate</span><span class="stat-icon"><i class="bi bi-graph-up-arrow"></i></span></div>
+    <div class="stat-number">{{ response_rate }}<small>%</small></div>
+    <div class="stat-caption">Applications with an update</div>
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel chart-panel">
+    <div class="panel-heading">
+      <div><h2>Application activity</h2><p>Your progress by application status</p></div>
+      <a class="subtle-link" href="{% url 'application_list' %}">View all <i class="bi bi-arrow-up-right"></i></a>
+    </div>
+    {% if total_applications %}
+      <div class="chart-wrap"><canvas id="statusChart" aria-label="Applications by status" role="img"></canvas></div>
+    {% else %}
+      <div class="empty-chart"><span class="empty-icon"><i class="bi bi-bar-chart-line"></i></span><strong>Your progress will show up here</strong><span>Add an application to start tracking your momentum.</span></div>
+    {% endif %}
+  </article>
+  <article class="panel interviews-panel">
+    <div class="panel-heading">
+      <div><h2>Upcoming interviews</h2><p>Be ready for what's next</p></div>
+      <span class="heading-icon"><i class="bi bi-calendar-event"></i></span>
+    </div>
+    {% if upcoming_interviews %}
+      <div class="interview-list">
+        {% for application in upcoming_interviews %}
+          <div class="interview-item">
+            <div class="interview-date"><strong>{{ application.interview_date|date:"d" }}</strong><span>{{ application.interview_date|date:"M" }}</span></div>
+            <div class="interview-details"><strong>{{ application.role }}</strong><span>{{ application.company }}</span><small><i class="bi bi-clock"></i> {{ application.interview_date|date:"g:i A" }}</small></div>
+            <a class="icon-button" href="{% url 'application_update' application.pk %}" aria-label="Edit {{ application.role }}"><i class="bi bi-arrow-up-right"></i></a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-interviews"><i class="bi bi-calendar2-plus"></i><span>No upcoming interviews yet.</span><small>When you add an interview date, it’ll appear here.</small></div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="panel recent-panel">
+  <div class="panel-heading">
+    <div><h2>Recent applications</h2><p>Keep an eye on your latest opportunities</p></div>
+    <a class="subtle-link" href="{% url 'application_list' %}">All applications <i class="bi bi-arrow-right"></i></a>
+  </div>
+  {% if recent_applications %}
+    <div class="table-responsive">
+      <table class="table application-table mb-0">
+        <thead><tr><th>Company & role</th><th>Date applied</th><th>Location</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for application in recent_applications %}
+            <tr>
+              <td><div class="company-cell"><span class="company-mark">{{ application.company|slice:":1"|upper }}</span><span><strong>{{ application.company }}</strong><small>{{ application.role }}</small></span></div></td>
+              <td>{{ application.date_applied|date:"M j, Y" }}</td>
+              <td>{{ application.location|default:"—" }}</td>
+              <td><span class="status-badge status-{{ application.status }}">{{ application.get_status_display }}</span></td>
+              <td><a class="icon-button" href="{% url 'application_update' application.pk %}" aria-label="Edit {{ application.company }}"><i class="bi bi-pencil"></i></a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-table"><i class="bi bi-inbox"></i><span>No applications yet. Add your first one to get started.</span><a href="{% url 'application_create' %}">Add an application <i class="bi bi-arrow-right"></i></a></div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+{% if total_applications %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{{ status_labels|json_script:"status-labels" }}
+{{ chart_values|json_script:"status-values" }}
+<script>
+  const chartLabels = JSON.parse(document.getElementById("status-labels").textContent);
+  const chartValues = JSON.parse(document.getElementById("status-values").textContent);
+  new Chart(document.getElementById("statusChart"), {
+    type: "bar",
+    data: {
+      labels: chartLabels,
+      datasets: [{
+        data: chartValues,
+        backgroundColor: ["#7b9cff", "#9d83f6", "#55c99a", "#f28d91"],
+        borderRadius: 8,
+        maxBarThickness: 44
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { displayColors: false } },
+      scales: {
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: "#7d8798", font: { family: "Inter, sans-serif" } } },
+        y: { beginAtZero: true, ticks: { precision: 0, color: "#9aa3b2", stepSize: 1 }, grid: { color: "#edf0f5" }, border: { display: false } }
+      }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

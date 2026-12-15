@@ -1,0 +1,70 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}JobTrack{% endblock %} · JobTrack</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <span class="brand-mark"><i class="bi bi-send-fill"></i></span>
+        <span>jobtrack<span class="brand-dot">.</span></span>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <i class="bi bi-grid-1x2-fill"></i> Overview
+        </a>
+        <a href="{% url 'application_list' %}" class="{% if request.resolver_match.url_name == 'application_list' %}active{% endif %}">
+          <i class="bi bi-briefcase-fill"></i> Applications
+        </a>
+        <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+          <i class="bi bi-person-fill"></i> My profile
+        </a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip">
+          <span class="tip-icon"><i class="bi bi-lightning-charge-fill"></i></span>
+          <strong>Keep the momentum</strong>
+          <p>Small steps every day add up to your next big opportunity.</p>
+        </div>
+        <div class="sidebar-user">
+          <span class="avatar">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</span>
+          <span class="user-copy"><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Personal workspace</small></span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="icon-button" type="submit" aria-label="Log out" title="Log out"><i class="bi bi-box-arrow-right"></i></button>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb-label">Workspace <i class="bi bi-chevron-right"></i> <span>{% block breadcrumb %}Overview{% endblock %}</span></div>
+        <div class="topbar-date"><i class="bi bi-calendar3"></i> {% now "l, F j" %}</div>
+      </header>
+      {% if messages %}
+        <div class="messages-wrap">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="status">
+              {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <div class="page-content">{% block content %}{% endblock %}</div>
+      <footer class="footer">Made for your next opportunity <span>·</span> Keep going, you've got this.</footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

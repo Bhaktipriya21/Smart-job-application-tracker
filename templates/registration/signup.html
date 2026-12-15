@@ -1,0 +1,17 @@
+{% extends "registration/auth_base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="auth-heading"><span class="auth-kicker">START YOUR SEARCH</span><h1>Your next chapter<br>starts here.</h1><p>One place to keep every opportunity in sight.</p></div>
+<form method="post" class="auth-form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="auth-error">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}
+    <div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+      {% if field.help_text %}<small class="field-help">{{ field.help_text|safe }}</small>{% endif %}
+      {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+    </div>
+  {% endfor %}
+  <button class="btn btn-primary auth-submit" type="submit">Create account <i class="bi bi-arrow-right"></i></button>
+</form>
+<p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+{% endblock %}

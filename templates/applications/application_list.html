@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Applications{% endblock %}
+{% block breadcrumb %}Applications{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><div class="eyebrow">THE FULL PICTURE</div><h1>Your applications</h1><p>Every opportunity, organized in one place.</p></div>
+  <a class="btn btn-primary action-button" href="{% url 'application_create' %}"><i class="bi bi-plus-lg"></i> Add application</a>
+</section>
+
+<section class="panel application-list-panel">
+  <form method="get" class="filter-bar">
+    <label class="search-field"><i class="bi bi-search"></i><input type="search" name="q" value="{{ query }}" placeholder="Search company, role or location…" aria-label="Search applications"></label>
+    <select name="status" class="form-select status-select" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-outline-secondary filter-button" type="submit">Filter</button>
+    {% if query or selected_status %}<a class="clear-filter" href="{% url 'application_list' %}">Clear</a>{% endif %}
+  </form>
+  {% if applications %}
+    <div class="table-responsive">
+      <table class="table application-table mb-0">
+        <thead><tr><th>Company & role</th><th>Date applied</th><th>Location</th><th>Interview</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for application in applications %}
+          <tr>
+            <td><div class="company-cell"><span class="company-mark">{{ application.company|slice:":1"|upper }}</span><span><strong>{{ application.company }}</strong><small>{{ application.role }}{% if application.get_employment_type_display %} · {{ application.get_employment_type_display }}{% endif %}</small></span></div></td>
+            <td>{{ application.date_applied|date:"M j, Y" }}</td>
+            <td>{{ application.location|default:"—" }}</td>
+            <td>{% if application.interview_date %}<span class="interview-cell">{{ application.interview_date|date:"M j, g:i A" }}</span>{% else %}<span class="muted-text">—</span>{% endif %}</td>
+            <td><span class="status-badge status-{{ application.status }}">{{ application.get_status_display }}</span></td>
+            <td><div class="row-actions"><a class="icon-button" href="{% url 'application_update' application.pk %}" aria-label="Edit {{ application.company }}" title="Edit"><i class="bi bi-pencil"></i></a><a class="icon-button danger-hover" href="{% url 'application_delete' application.pk %}" aria-label="Delete {{ application.company }}" title="Delete"><i class="bi bi-trash3"></i></a></div></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-table"><i class="bi bi-search"></i><span>{% if query or selected_status %}No applications match those filters.{% else %}Your tracker is ready when you are.{% endif %}</span>{% if query or selected_status %}<a href="{% url 'application_list' %}">Clear filters <i class="bi bi-arrow-right"></i></a>{% else %}<a href="{% url 'application_create' %}">Add your first application <i class="bi bi-arrow-right"></i></a>{% endif %}</div>
+  {% endif %}
+  <div class="list-footer">{{ applications|length }} application{{ applications|length|pluralize }} shown</div>
+</section>
+{% endblock %}

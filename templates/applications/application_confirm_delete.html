@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Delete application{% endblock %}
+{% block breadcrumb %}<a href="{% url 'application_list' %}">Applications</a> <i class="bi bi-chevron-right"></i> Delete{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow">REMOVE APPLICATION</div><h1>Delete this application?</h1><p>This action can’t be undone.</p></div></section>
+<section class="panel delete-panel">
+  <span class="delete-icon"><i class="bi bi-trash3"></i></span>
+  <div><h2>{{ application.role }} at {{ application.company }}</h2><p>Are you sure you want to permanently remove this application and its interview notes?</p></div>
+  <form method="post">{% csrf_token %}<a class="btn btn-light" href="{% url 'application_list' %}">Keep application</a><button class="btn btn-danger" type="submit">Delete application</button></form>
+</section>
+{% endblock %}
